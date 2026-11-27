@@ -1,0 +1,38 @@
+use std::cli;
+use vendor::incident_silence::incident_silence;
+
+fn main() {
+    let mut state = incident_silence_start();
+    state = incident_silence_step(state, "silence", 10.0);
+    println!(incident_silence_command(state));
+    state = incident_silence_step(state, "alarm", 8.0);
+    println!(incident_silence_command(state));
+    state = incident_silence_step(state, "critical", 0.0);
+    println!(incident_silence_command(state));
+    state = incident_silence_step(state, "acknowledge", 0.0);
+    println!(incident_silence_command(state));
+    state = incident_silence_step(state, "resolve", 0.0);
+    println!(incident_silence_command(state));
+    println!(len(incident_silence_step([], "bad", 0.0)));
+    println!(incident_silence_command(incident_silence_step(incident_silence_start(), "unrecognized", 0.0)));
+    println!(len(incident_silence_replay(args_new(), [1])));
+    let mut events = args_new();
+    events = args_push(events, "silence");
+    events = args_push(events, "alarm");
+    events = args_push(events, "critical");
+    events = args_push(events, "acknowledge");
+    events = args_push(events, "resolve");
+    println!(incident_silence_command(incident_silence_replay(events, [10, 8, 0, 0, 0])));
+    let branch_0 = incident_silence_step([0, 0, 0], "silence", 1.0);
+    println!(at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && incident_silence_command(branch_0) == "mute_until");
+    let branch_1 = incident_silence_step([1, 1, 0], "alarm", 0.0);
+    println!(at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && incident_silence_command(branch_1) == "suppress_duplicate");
+    let branch_2 = incident_silence_step([1, 0, 0], "alarm", 0.0);
+    println!(at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && incident_silence_command(branch_2) == "notify_oncall");
+    let branch_3 = incident_silence_step([1, 0, 0], "critical", 0.0);
+    println!(at(branch_3, 0) == 2.0 && at(branch_3, 1) == 0.0 && incident_silence_command(branch_3) == "bypass_mute");
+    let branch_4 = incident_silence_step([2, 0, 0], "acknowledge", 0.0);
+    println!(at(branch_4, 0) == 3.0 && at(branch_4, 1) == 0.0 && incident_silence_command(branch_4) == "open_followup");
+    let branch_5 = incident_silence_step([3, 0, 0], "resolve", 0.0);
+    println!(at(branch_5, 0) == 4.0 && at(branch_5, 1) == 0.0 && incident_silence_command(branch_5) == "close_incident");
+}

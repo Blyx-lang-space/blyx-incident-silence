@@ -1,0 +1,27 @@
+{
+  "incident_silence_start": {
+    "prefix": "incident_silence_start",
+    "body": "incident_silence_start()",
+    "description": "Incident Silence \u00b7 Suppress repeated notifications until a quiet period expires while allowing severity escalation."
+  },
+  "incident_silence_step": {
+    "prefix": "incident_silence_step",
+    "body": "incident_silence_step(${1:snapshot}, ${2:event}, ${3:value})",
+    "description": "Incident Silence \u00b7 Suppress repeated notifications until a quiet period expires while allowing severity escalation."
+  },
+  "incident_silence_command": {
+    "prefix": "incident_silence_command",
+    "body": "incident_silence_command(${1:snapshot})",
+    "description": "Incident Silence \u00b7 Suppress repeated notifications until a quiet period expires while allowing severity escalation."
+  },
+  "incident_silence_replay": {
+    "prefix": "incident_silence_replay",
+    "body": "incident_silence_replay(${1:events}, ${2:values})",
+    "description": "Incident Silence \u00b7 Suppress repeated notifications until a quiet period expires while allowing severity escalation."
+  },
+  "Import incident_silence": {
+    "prefix": "use_incident_silence",
+    "body": "use vendor::incident_silence::incident_silence;",
+    "description": "Import the installed Incident Silence module"
+  }
+}

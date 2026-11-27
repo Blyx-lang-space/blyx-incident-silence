@@ -1,0 +1,28 @@
+{
+  "name": "blyx-incident-silence",
+  "displayName": "Incident Silence for Blyx",
+  "publisher": "RahulChaube",
+  "version": "0.1.1",
+  "description": "Suppress repeated notifications until a quiet period expires while allowing severity escalation.",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Snippets"
+  ],
+  "icon": "icon.png",
+  "homepage": "https://nest.blyx-lang.space/packages/incident_silence.html",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Rahulchaube1/blyx-incident-silence.git"
+  },
+  "contributes": {
+    "snippets": [
+      {
+        "language": "blyx",
+        "path": "./snippets.json"
+      }
+    ]
+  }
+}

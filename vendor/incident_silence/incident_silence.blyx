@@ -1,0 +1,70 @@
+// Suppress repeated notifications until a quiet period expires while allowing severity escalation.
+use std::cli;
+
+pub fn incident_silence_start() -> vector { [0, 0, 0] }
+
+pub fn incident_silence_step(snapshot: vector, event: str, value: f64) -> vector {
+    if len(snapshot) != 3 { return []; }
+    let phase = at(snapshot, 0);
+    let saved = at(snapshot, 1);
+    let previous = at(snapshot, 2);
+    if !(phase >= 0.0 && phase < 5.0 && phase % 1.0 == 0.0 && previous >= 0.0 && previous < 7.0 && previous % 1.0 == 0.0 && saved >= 0.0 && saved <= 9007199254740991.0 && saved % 1.0 == 0.0) { return []; }
+    if !(value >= 0.0 && value <= 1000000000.0 && value % 1.0 == 0.0) { return [phase, saved, 0]; }
+    // idle
+    if phase == 0.0 {
+        if event == "silence" && value>0.0 {
+            return [1, value, 1]; // mute_until
+        }
+    }
+    // muted
+    if phase == 1.0 {
+        if event == "alarm" && value<saved {
+            return [1, saved, 2]; // suppress_duplicate
+        }
+        if event == "alarm" && value>=saved {
+            return [2, value, 3]; // notify_oncall
+        }
+        if event == "critical" {
+            return [2, saved, 4]; // bypass_mute
+        }
+    }
+    // paging
+    if phase == 2.0 {
+        if event == "acknowledge" {
+            return [3, saved, 5]; // open_followup
+        }
+    }
+    // tracked
+    if phase == 3.0 {
+        if event == "resolve" {
+            return [4, 0.0, 6]; // close_incident
+        }
+    }
+    [phase, saved, 0]
+}
+
+pub fn incident_silence_command(snapshot: vector) -> str {
+    if len(snapshot) != 3 { return "invalid"; }
+    let action = at(snapshot, 2);
+    if action == 0.0 { return "reject"; }
+    if action == 1.0 { return "mute_until"; }
+    if action == 2.0 { return "suppress_duplicate"; }
+    if action == 3.0 { return "notify_oncall"; }
+    if action == 4.0 { return "bypass_mute"; }
+    if action == 5.0 { return "open_followup"; }
+    if action == 6.0 { return "close_incident"; }
+    "invalid"
+}
+
+// Stop at the first rejected event. No host effects run during replay.
+pub fn incident_silence_replay(events: arglist, values: vector) -> vector {
+    if args_len(events) != len(values) { return []; }
+    let mut state = incident_silence_start();
+    let mut i = 0;
+    while i < len(values) {
+        state = incident_silence_step(state, args_at(events, i), at(values, i));
+        if at(state, 2) == 0.0 { return []; }
+        i += 1;
+    }
+    state
+}
