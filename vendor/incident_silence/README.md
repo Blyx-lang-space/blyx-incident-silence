@@ -2,7 +2,9 @@
 
 Suppress repeated notifications until a quiet period expires while allowing severity escalation.
 
-Reliability and delivery · framework · 0.1.1
+Reliability and delivery · framework · 0.1.2
+
+Framework bird: Victoria crowned pigeon.
 
 ## Drive the workflow
 
@@ -32,10 +34,10 @@ blyxc native-run main.blyx -- silence 10 alarm 8 critical 0 acknowledge 0 resolv
 ## Try the published project
 
 ```sh
-nest demo incident_silence@0.1.1
+nest demo incident_silence@0.1.2
 blyxc native-run incident_silence-demo/main.blyx
 ```
 
-Install with `nest add incident_silence@0.1.1` and import `vendor::incident_silence::incident_silence`.
+Install with `nest add incident_silence@0.1.2` and import `vendor::incident_silence::incident_silence`.
 
 Maintained by Rahul Chaube. [Blyx](https://www.blyx-lang.space) · [GitHub](https://github.com/Rahulchaube1) · [LinkedIn](https://www.linkedin.com/in/rahulchaube1) · [Sponsor](https://github.com/sponsors/Rahulchaube1)
