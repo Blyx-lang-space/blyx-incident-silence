@@ -1,0 +1,14 @@
+use std::cli;
+use std::text;
+use verification;
+
+fn main() {
+    let failed = incident_silence_verify_install();
+    if failed != 0 {
+        stderr_line("incident_silence: installation check failed");
+        stderr_line(int_text(failed));
+        stderr_line(incident_silence_check_name(failed));
+        process_exit(1);
+    }
+    println!("incident_silence: installation checks passed");
+}

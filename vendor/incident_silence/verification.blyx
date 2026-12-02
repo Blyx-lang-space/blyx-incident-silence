@@ -1,0 +1,60 @@
+// Return zero on success or the one-based number of the first failed installation check.
+use std::cli;
+use incident_silence;
+
+pub fn incident_silence_verify_install() -> i64 {
+    let mut state = incident_silence_start();
+    state = incident_silence_step(state, "silence", 10.0);
+    if (incident_silence_command(state)) != "mute_until" { return 1; }
+    state = incident_silence_step(state, "alarm", 8.0);
+    if (incident_silence_command(state)) != "suppress_duplicate" { return 2; }
+    state = incident_silence_step(state, "critical", 0.0);
+    if (incident_silence_command(state)) != "bypass_mute" { return 3; }
+    state = incident_silence_step(state, "acknowledge", 0.0);
+    if (incident_silence_command(state)) != "open_followup" { return 4; }
+    state = incident_silence_step(state, "resolve", 0.0);
+    if (incident_silence_command(state)) != "close_incident" { return 5; }
+    if (len(incident_silence_step([], "bad", 0.0))) != 0 { return 6; }
+    if (incident_silence_command(incident_silence_step(incident_silence_start(), "unrecognized", 0.0))) != "reject" { return 7; }
+    if (len(incident_silence_replay(args_new(), [1]))) != 0 { return 8; }
+    let mut events = args_new();
+    events = args_push(events, "silence");
+    events = args_push(events, "alarm");
+    events = args_push(events, "critical");
+    events = args_push(events, "acknowledge");
+    events = args_push(events, "resolve");
+    if (incident_silence_command(incident_silence_replay(events, [10, 8, 0, 0, 0]))) != "close_incident" { return 9; }
+    let branch_0 = incident_silence_step([0, 0, 0], "silence", 1.0);
+    if (at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && incident_silence_command(branch_0) == "mute_until") != true { return 10; }
+    let branch_1 = incident_silence_step([1, 1, 0], "alarm", 0.0);
+    if (at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && incident_silence_command(branch_1) == "suppress_duplicate") != true { return 11; }
+    let branch_2 = incident_silence_step([1, 0, 0], "alarm", 0.0);
+    if (at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && incident_silence_command(branch_2) == "notify_oncall") != true { return 12; }
+    let branch_3 = incident_silence_step([1, 0, 0], "critical", 0.0);
+    if (at(branch_3, 0) == 2.0 && at(branch_3, 1) == 0.0 && incident_silence_command(branch_3) == "bypass_mute") != true { return 13; }
+    let branch_4 = incident_silence_step([2, 0, 0], "acknowledge", 0.0);
+    if (at(branch_4, 0) == 3.0 && at(branch_4, 1) == 0.0 && incident_silence_command(branch_4) == "open_followup") != true { return 14; }
+    let branch_5 = incident_silence_step([3, 0, 0], "resolve", 0.0);
+    if (at(branch_5, 0) == 4.0 && at(branch_5, 1) == 0.0 && incident_silence_command(branch_5) == "close_incident") != true { return 15; }
+    0
+}
+
+// Describe a failing installation check without writing to standard output.
+pub fn incident_silence_check_name(code: i64) -> str {
+    if code == 1 { return "silence 10.0: mute_until"; }
+    if code == 2 { return "alarm 8.0: suppress_duplicate"; }
+    if code == 3 { return "critical 0.0: bypass_mute"; }
+    if code == 4 { return "acknowledge 0.0: open_followup"; }
+    if code == 5 { return "resolve 0.0: close_incident"; }
+    if code == 6 { return "len(incident_silence_step([], \"bad\", 0.0))"; }
+    if code == 7 { return "incident_silence_command(incident_silence_step(incident_silence_start(), \"unrecognized\", 0.0))"; }
+    if code == 8 { return "len(incident_silence_replay(args_new(), [1]))"; }
+    if code == 9 { return "incident_silence_command(incident_silence_replay(events, [10, 8, 0, 0, 0]))"; }
+    if code == 10 { return "at(branch_0, 0) == 1.0 && at(branch_0, 1) == 1.0 && incident_silence_command(branch_0) == \"mute_until\""; }
+    if code == 11 { return "at(branch_1, 0) == 1.0 && at(branch_1, 1) == 1.0 && incident_silence_command(branch_1) == \"suppress_duplicate\""; }
+    if code == 12 { return "at(branch_2, 0) == 2.0 && at(branch_2, 1) == 0.0 && incident_silence_command(branch_2) == \"notify_oncall\""; }
+    if code == 13 { return "at(branch_3, 0) == 2.0 && at(branch_3, 1) == 0.0 && incident_silence_command(branch_3) == \"bypass_mute\""; }
+    if code == 14 { return "at(branch_4, 0) == 3.0 && at(branch_4, 1) == 0.0 && incident_silence_command(branch_4) == \"open_followup\""; }
+    if code == 15 { return "at(branch_5, 0) == 4.0 && at(branch_5, 1) == 0.0 && incident_silence_command(branch_5) == \"close_incident\""; }
+    ""
+}
