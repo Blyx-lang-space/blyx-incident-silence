@@ -1,0 +1,4 @@
+Accepted events before retry
+1
+mute_until
+close_incident
